@@ -1816,7 +1816,6 @@ void datafile::updateHashTables(const datablock::itor& start)
         insertFaction = block;
     }
 
-    std::set<int> unit_got_taxes;		// units that got taxes (MSG id 1264208711); the regions will get a coins icon
     for (block = start; block != m_blocks.end(); ++block)
     {
         // add battle to list
@@ -1862,16 +1861,6 @@ void datafile::updateHashTables(const datablock::itor& start)
         else if (block->type() == block_type::TYPE_BUILDING)
             m_buildings[block->info()] = block;
 
-        // generate list of units that got a "got taxes" message (E3 only)
-        else if (block->type() == block_type::TYPE_MESSAGE) {
-            int type = block->valueInt(TYPE_MSG_TYPE);
-            if (type == 1264208711)
-            {
-                //std::set<int> unit_got_taxes;
-                int unitId = block->valueInt("unit", -1);
-                unit_got_taxes.insert(unitId);
-            }
-        }
         // add units to unit list
         else if (block->type() == block_type::TYPE_GROUP)
         {
@@ -1978,9 +1967,6 @@ void datafile::updateHashTables(const datablock::itor& start)
                         regionPtr->setFlags(datablock::FLAG_GUARD_ENEMY);
                 }
 
-                if (unit_got_taxes.find(block->info()) != unit_got_taxes.end())
-                    regionPtr->setFlags(datablock::FLAG_REGION_TAXES);
-
                 if (block->value(TYPE_FACTION) == "0")
                     regionPtr->setFlags(datablock::FLAG_MONSTER);		// Monster (0) in region
                 if (block->value(TYPE_FACTION) == "666")
@@ -2012,6 +1998,8 @@ void datafile::updateHashTables(const datablock::itor& start)
             {
                 regionPtr->setFlags(datablock::FLAG_CASTLE);			// region has a building
 
+                if (block->value(TYPE_TYPE) == "Hafen")
+                    regionPtr->setFlags(datablock::FLAG_HARBOR);		// a wormhole is in the region!
                 if (block->value(TYPE_TYPE) == "Wurmloch")
                     regionPtr->setFlags(datablock::FLAG_WORMHOLE);		// a wormhole is in the region!
             }

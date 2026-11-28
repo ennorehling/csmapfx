@@ -628,7 +628,8 @@ void FXCSMap::registerImages()
 	IconRecord selectionMarks[] = {
 		{&activeRegion, data::active, 64, 64, scaleable, no_transform},
 		{&selectedRegion, data::selected, 64, 64, scaleable, no_transform},
-	};
+        {&harborRegion, data::harbor, 64, 64, scaleable, no_transform},
+    };
 
 	// special region symbols; not needed in minimap mode
 	IconRecord regionSymbols[] = {
@@ -655,7 +656,6 @@ void FXCSMap::registerImages()
 		{&castleown, data::castle_owned, 32, 32, scaleable, blue_transform},
 		{&castleally, data::castle_owned, 32, 32, scaleable, green_transform},
 		{&castleenemy, data::castle_owned, 32, 32, scaleable, no_transform},
-		{&castlecoins, data::coins, 32, 32, scaleable, no_transform},
 
 		// street symbols
 		{&street[0], data::street_nw, 64, 64, scaleable, no_transform},
@@ -1496,9 +1496,6 @@ FXbool FXCSMap::paintMap(FXDCWindow &dc)
             else if (block.flags() & datablock::FLAG_CASTLE)
                 dc.drawIcon(castle, scr_x + FXint(regionSize / 1.75), scr_y + FXint(regionSize / 18));
 
-            if (block.flags() & datablock::FLAG_REGION_TAXES)
-                dc.drawIcon(castlecoins, scr_x + FXint(regionSize / 1.75), scr_y + FXint(regionSize / 18));
-
             // draw guarded icons
             if ((block.flags() & (datablock::FLAG_GUARD_OWN | datablock::FLAG_GUARD_ALLY))
                 && (block.flags() & datablock::FLAG_GUARD_ENEMY))
@@ -1550,10 +1547,13 @@ FXbool FXCSMap::paintMap(FXDCWindow &dc)
                         dc.drawIcon(street_undone[i], scr_x, scr_y);
                 }
 
+            if (block.flags() & datablock::FLAG_HARBOR) {
+                dc.drawIcon(harborRegion, scr_x, scr_y);
+            }
             // draw selection mark if region is in multiple selection
-            if (selection.regionsSelected.find(&block) != selection.regionsSelected.end())
+            else if (selection.regionsSelected.find(&block) != selection.regionsSelected.end()) {
                 dc.drawIcon(selectedRegion, scr_x, scr_y);
-
+            }
             // skip label
             if (regionSize < 30) {
                 continue;

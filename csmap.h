@@ -381,8 +381,8 @@ private:
 
     struct {
         FXString echeck_dir;
-        FXuint echeck_warnings;
-        FXbool save_passwords;
+        FXuint echeck_warnings = 0;
+        FXbool save_passwords = false;
     } settings;
     Passwords passwords;
 
