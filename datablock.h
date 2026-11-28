@@ -315,7 +315,7 @@ public:
 	enum
 	{
 		FLAG_CASTLE	= (1 << 0),		// there is a building/tower/castle in this region
-        FLAG_REGION_TAXES = (1 << 1),	// we got taxes in this region (E3 only)
+        FLAG_HARBOR = (1 << 1),     // There is a harbor in this region
         FLAG_SHIP	= (1 << 2),		// there are ships in this region
 		FLAG_SHIPTRAVEL= (1 << 3),	// ships travelled the region
 		
@@ -324,9 +324,9 @@ public:
 
 		FLAG_MONSTER= (1 << 6),		// monster in region
 		FLAG_SEASNAKE= (1 << 7),	// sea snake in region
-		FLAG_DRAGON = (1 << 8),	// dragon/wyrm in region
+		FLAG_DRAGON = (1 << 8),     // dragon/wyrm in region
 
-		FLAG_WORMHOLE = (1 << 9),	// wurmloch in region
+		FLAG_WORMHOLE = (1 << 9),   // wurmloch in region
 
 		FLAG_TROOPS	= (1 << 10),		// units are in this region
 		

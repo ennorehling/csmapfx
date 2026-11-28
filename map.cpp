@@ -74,7 +74,7 @@ FXCSMap::FXCSMap(FXComposite* p, FXObject* tgt,FXSelector sel, FXuint opts, FXbo
 	islandfont = std::unique_ptr<FXFont>(new FXFont(getApp(), "helvetica", 5*8, FXFont::Bold));
 
 	// create client area
-	map = new FXCSMapCanvas(this, this,FXCSMap::ID_MAP, FRAME_SUNKEN|LAYOUT_FILL_X|LAYOUT_FILL_Y);
+	map = new FXCSMapCanvas(this, this,FXCSMap::ID_MAP, (FXint)FRAME_SUNKEN|LAYOUT_FILL_X|LAYOUT_FILL_Y);
     map->disable();
 	map->setBackColor(FXRGB(0,0,0));
 
@@ -242,7 +242,7 @@ void FXCSMap::calculateContentSize()
 void FXCSMap::layout()
 {
 	if (!(flags&FLAG_PRESSED)			// don't relayout when we are painting
-		|| modus < MODUS_SETTERRAIN || modus >= MODUS_SETTERRAIN+data::TERRAIN_LAST)
+		|| modus < MODUS_SETTERRAIN || modus >= (FXint)MODUS_SETTERRAIN+data::TERRAIN_LAST)
 	{
 		calculateContentSize();
 		map->position(0, 0, getWidth(), getHeight());
@@ -628,7 +628,8 @@ void FXCSMap::registerImages()
 	IconRecord selectionMarks[] = {
 		{&activeRegion, data::active, 64, 64, scaleable, no_transform},
 		{&selectedRegion, data::selected, 64, 64, scaleable, no_transform},
-	};
+        {&harborRegion, data::harbor, 64, 64, scaleable, no_transform},
+    };
 
 	// special region symbols; not needed in minimap mode
 	IconRecord regionSymbols[] = {
@@ -655,7 +656,6 @@ void FXCSMap::registerImages()
 		{&castleown, data::castle_owned, 32, 32, scaleable, blue_transform},
 		{&castleally, data::castle_owned, 32, 32, scaleable, green_transform},
 		{&castleenemy, data::castle_owned, 32, 32, scaleable, no_transform},
-		{&castlecoins, data::coins, 32, 32, scaleable, no_transform},
 
 		// street symbols
 		{&street[0], data::street_nw, 64, 64, scaleable, no_transform},
@@ -847,7 +847,7 @@ long FXCSMap::onMotion(FXObject*,FXSelector,void* ptr)
 		FXint x = GetHexFromScreenX(cursor_x, cursor_y);
 		FXint y = GetHexFromScreenY(cursor_x, cursor_y);
 
-		if (modus >= MODUS_SETTERRAIN && modus < MODUS_SETTERRAIN+data::TERRAIN_LAST)
+		if (modus >= MODUS_SETTERRAIN && modus < (FXint)MODUS_SETTERRAIN+data::TERRAIN_LAST)
 		{
 			// in SETTERRAIN modus, every click transforms region
             terraform(x, y, visiblePlane, modus-MODUS_SETTERRAIN);
@@ -922,7 +922,7 @@ long FXCSMap::onLeftButtonRelease(FXObject* /*sender*/, FXSelector /*sel*/, void
 		flags &= ~FLAG_PRESSED;
 
 		// when in painting mode, relayout should not be done when button is pressed, so do it on buttonrelease
-		if (modus >= MODUS_SETTERRAIN && modus < MODUS_SETTERRAIN+ data::TERRAIN_LAST)
+		if (modus >= MODUS_SETTERRAIN && modus < (FXint)MODUS_SETTERRAIN+data::TERRAIN_LAST)
 		{
             if (mapFile) {
                 selection.selected &= ~(selection.REGION | selection.UNKNOWN_REGION);
@@ -1381,7 +1381,7 @@ void FXCSMap::terraform(FXint x, FXint y, FXint plane, FXint new_terrain)
 	}
 
 	// map changed
-	if (!(flags&FLAG_PRESSED) || modus < MODUS_SETTERRAIN || modus >= MODUS_SETTERRAIN+ data::TERRAIN_LAST)
+	if (!(flags&FLAG_PRESSED) || modus < MODUS_SETTERRAIN || modus >= (FXint)MODUS_SETTERRAIN+data::TERRAIN_LAST)
 	{
         if (mapFile) {
             selection.selected &= ~(selection.REGION | selection.UNKNOWN_REGION);
@@ -1496,9 +1496,6 @@ FXbool FXCSMap::paintMap(FXDCWindow &dc)
             else if (block.flags() & datablock::FLAG_CASTLE)
                 dc.drawIcon(castle, scr_x + FXint(regionSize / 1.75), scr_y + FXint(regionSize / 18));
 
-            if (block.flags() & datablock::FLAG_REGION_TAXES)
-                dc.drawIcon(castlecoins, scr_x + FXint(regionSize / 1.75), scr_y + FXint(regionSize / 18));
-
             // draw guarded icons
             if ((block.flags() & (datablock::FLAG_GUARD_OWN | datablock::FLAG_GUARD_ALLY))
                 && (block.flags() & datablock::FLAG_GUARD_ENEMY))
@@ -1550,10 +1547,13 @@ FXbool FXCSMap::paintMap(FXDCWindow &dc)
                         dc.drawIcon(street_undone[i], scr_x, scr_y);
                 }
 
+            if (block.flags() & datablock::FLAG_HARBOR) {
+                dc.drawIcon(harborRegion, scr_x, scr_y);
+            }
             // draw selection mark if region is in multiple selection
-            if (selection.regionsSelected.find(&block) != selection.regionsSelected.end())
+            else if (selection.regionsSelected.find(&block) != selection.regionsSelected.end()) {
                 dc.drawIcon(selectedRegion, scr_x, scr_y);
-
+            }
             // skip label
             if (regionSize < 30) {
                 continue;

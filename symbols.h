@@ -70,6 +70,7 @@ namespace data
     const unsigned char* terrain_data(int i);
 	extern const unsigned char active[];
 	extern const unsigned char selected[];
+    extern const unsigned char harbor[];
 
 	// 16x16 symbols for terrain and factions in regionlist
     const unsigned char* terrain_icon(int i);

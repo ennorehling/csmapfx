@@ -158,11 +158,11 @@ protected:
     FXIcon *terrain[data::TERRAIN_LAST] = {};
 	FXIcon *terrainShadow[data::TERRAIN_LAST] = {};
 	FXIcon *terrainIcons[data::TERRAIN_LAST] = {};
-	FXIcon *activeRegion = nullptr, *selectedRegion = nullptr;
+	FXIcon *activeRegion = nullptr, *selectedRegion = nullptr, *harborRegion = nullptr;
 	FXIcon *troopsunknown = nullptr, *troopally = nullptr, *troopenemy = nullptr;
 	FXIcon *guardown = nullptr, *guardally = nullptr, *guardenemy = nullptr, *guardmixed = nullptr;
 	FXIcon *ship = nullptr, *castle = nullptr, *shiptravel = nullptr, *lighthouse = nullptr, *travel = nullptr;
-	FXIcon *castleown = nullptr, *castleally = nullptr, *castleenemy = nullptr, *castlecoins = nullptr;
+	FXIcon *castleown = nullptr, *castleally = nullptr, *castleenemy = nullptr;
 	FXIcon *monster = nullptr, *seasnake = nullptr, *dragon = nullptr, *battle = nullptr;
 	FXIcon *wormhole = nullptr;
 	FXIcon *street[6] = {};
