@@ -11,8 +11,9 @@ jobs:
     strategy:
       matrix:
         dist:
-          - bookworm
-          - trixie
+          - debian/bookworm
+          - debian/trixie
+          - ubuntu/noble
         arch:
           - amd64
     steps:
@@ -42,5 +43,5 @@ jobs:
           package-name: artifacts/csmapfx_*_${{ matrix.arch }}.deb
           packagecloud-username: enno
           packagecloud-repo: eressea
-          packagecloud-distrib: debian/${{ matrix.dist }}
+          packagecloud-distrib: ${{ matrix.dist }}
           packagecloud-token: ${{ secrets.PACKAGECLOUD_TOKEN }}
