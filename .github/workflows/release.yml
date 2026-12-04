@@ -7,11 +7,12 @@ on:
       - gh
 jobs:
   build-deb:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         dist:
           - bookworm
+          - trixie
         arch:
           - amd64
     steps:

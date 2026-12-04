@@ -1355,6 +1355,7 @@ bool CSMap::loadCommands(const FXString& filename)
         FXString msg(err.what());
         FXMessageBox::error(this, MBOX_OK, CSMAP_APP_TITLE, "%s", msg.text());
         mapChange();
+        updateFileNames();
         return false;
     }
 
@@ -1526,7 +1527,16 @@ bool CSMap::exportMapFile(const FXString &filename, const FXString &mimeType, FX
     progress.create();
     getApp()->refresh(); // TODO: why?
     progress.show(PLACEMENT_SCREEN);
-    return saveMapImage(filename, mimeType, scale, bgColor, options, &progress);
+    try {
+        return saveMapImage(filename, mimeType, scale, bgColor, options, &progress);
+    }
+    catch (const std::runtime_error &err)
+    {
+        FXString msg(err.what());
+        progress.hide();
+        FXMessageBox::error(this, MBOX_OK, CSMAP_APP_TITLE, "%s", msg.text());
+    }
+    return false;
 }
 
 bool SaveImage(const FXString &filename, const FXString &mimeType, const FXCSMap &map, FXApp *app, FXProgressDialog *win)
@@ -1560,7 +1570,7 @@ bool CSMap::saveMapImage(const FXString &filename, const FXString &mimeType, FXi
     csmap.setMapFile(report);
     // csmap.create();
 
-    csmap.scaleChange(scale/64.0f);
+    csmap.scaleChange(scale / 64.0f);
     csmap.setShowNames(options & exportNames);
     csmap.setShowKoords(options & exportCoordinates);
     csmap.setShowIslands(options & exportIslands);
